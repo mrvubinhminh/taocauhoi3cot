@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Công cụ Sinh Prompt v2 - Toán Thầy Lực</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --border-color: #d1d5db;
+            --section-bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 850px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .full-width {
+                grid-column: span 1;
+            }
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+            font-size: 1.4rem;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .distribution-box {
+            background-color: var(--section-bg);
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .distribution-box h3 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #374151;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .total-badge {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .dist-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .dist-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.05rem;
+            font-weight: 600;
+            transition: background-color 0.2s;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-copy {
+            background-color: #10b981;
+            margin-top: 10px;
+        }
+
+        .btn-copy:hover {
+            background-color: #059669;
+        }
+
+        #outputPrompt {
+            background-color: #f8fafc;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+            height: 400px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Cột nhập liệu -->
+        <div class="card full-width">
+            <h2>⚙️ Cài đặt thông số bài tập</h2>
+            
+            <div class="grid-layout">
+                <div class="form-group">
+                    <label for="grade">Khối lớp:</label>
+                    <input type="text" id="grade" value="10" placeholder="VD: 10, 11, 12">
+                </div>
+                <div class="form-group">
+                    <label for="subject">Môn học:</label>
+                    <input type="text" id="subject" value="Toán" placeholder="VD: Toán, Lý, Hóa">
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label for="topic">Chủ đề bài học:</label>
+                    <input type="text" id="topic" value="Xác suất của biến cố, Hoán vị, Chỉnh hợp, Tổ hợp" placeholder="Nhập tên bài học, chương...">
+                </div>
+            </div>
+
+            <!-- Khu vực Phân bổ số lượng -->
+            <div class="distribution-box">
+                <h3>
+                    📊 Phân bổ câu hỏi theo mức độ
+                    <span class="total-badge">Tổng số: <span id="totalDisplay">30</span> câu</span>
+                </h3>
+                <div class="dist-grid">
+                    <div class="form-group">
+                        <label for="numTheory">Lý thuyết:</label>
+                        <input type="number" id="numTheory" value="5" min="0" oninput="calculateTotal()">
+                    </div>
+                    <div class="form-group">
+                        <label for="numBasic">Ví dụ cơ bản:</label>
+                        <input type="number" id="numBasic" value="5" min="0" oninput="calculateTotal()">
+                    </div>
+                    <div class="form-group">
+                        <label for="numInter">Trung bình khá:</label>
+                        <input type="number" id="numInter" value="15" min="0" oninput="calculateTotal()">
+                    </div>
+                    <div class="form-group">
+                        <label for="numAdv">Vận dụng:</label>
+                        <input type="number" id="numAdv" value="5" min="0" oninput="calculateTotal()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="additional">Yêu cầu bổ sung (Bẫy, loại trừ, phương pháp, toán thực tế...):</label>
+                <textarea id="additional" rows="3" placeholder="VD: Không dùng công thức X, thêm 50% toán thực tế...">Sử dụng thêm dạng xác suất của biến cố đối, sử dụng hoán vị, chỉnh hợp và tổ hợp. Không dùng công thức nhân xác suất. 50% là toán thực tế.</textarea>
+            </div>
+
+            <button onclick="generatePrompt()">🚀 Tạo Lệnh Prompt</button>
+        </div>
+
+        <!-- Cột kết quả -->
+        <div class="card full-width">
+            <h2>📝 Kết quả Prompt (Chỉ việc Copy & Paste)</h2>
+            <div class="form-group">
+                <textarea id="outputPrompt" readonly placeholder="Lệnh Prompt sẽ xuất hiện ở đây..."></textarea>
+            </div>
+            <button class="btn-copy" onclick="copyPrompt()">📋 Sao chép Prompt</button>
+        </div>
+    </div>
+
+    <script>
+        // Hàm tự động tính tổng số lượng câu hỏi
+        function calculateTotal() {
+            const t = parseInt(document.getElementById('numTheory').value) || 0;
+            const b = parseInt(document.getElementById('numBasic').value) || 0;
+            const i = parseInt(document.getElementById('numInter').value) || 0;
+            const a = parseInt(document.getElementById('numAdv').value) || 0;
+            
+            const total = t + b + i + a;
+            document.getElementById('totalDisplay').textContent = total;
+            return total;
+        }
+
+        // Hàm sinh Prompt
+        function generatePrompt() {
+            const grade = document.getElementById('grade').value || "10";
+            const subject = document.getElementById('subject').value || "Toán";
+            const topic = document.getElementById('topic').value || "Chưa xác định";
+            const additional = document.getElementById('additional').value;
+
+            // Lấy số lượng từng mức độ
+            const t = parseInt(document.getElementById('numTheory').value) || 0;
+            const b = parseInt(document.getElementById('numBasic').value) || 0;
+            const i = parseInt(document.getElementById('numInter').value) || 0;
+            const a = parseInt(document.getElementById('numAdv').value) || 0;
+            const total = calculateTotal();
+
+            // Tạo chuỗi phân bổ
+            let distributionText = "";
+            if (t > 0) distributionText += `- ${t} câu hỏi về lý thuyết, công thức, khái niệm.\n`;
+            if (b > 0) distributionText += `- ${b} câu ví dụ cơ bản (nhận biết, thông hiểu).\n`;
+            if (i > 0) distributionText += `- ${i} câu mức độ trung bình khá (yêu cầu tư duy, dễ nhầm lẫn).\n`;
+            if (a > 0) distributionText += `- ${a} câu vận dụng, vận dụng cao (toán thực tế, tư duy sâu).\n`;
+
+            // Xử lý mục bổ sung
+            let additionalText = additional.trim() !== "" 
+                ? `\n2. Yêu cầu chuyên môn: ${additional}` 
+                : `\n2. Đảm bảo đa dạng các dạng bài trong phạm vi chủ đề.`;
+
+            // Sinh template hoàn chỉnh
+            const promptTemplate = `Hãy đóng vai một Chuyên gia giáo dục giàu kinh nghiệm và nhà toán học G. Polya. Tôi cần một bộ dữ liệu chất lượng cao để tạo trò chơi học tập cho học sinh.
+
+Thông tin chi tiết:
+- Khối lớp: ${grade}
+- Môn học: ${subject}
+- Chủ đề: ${topic}
+- Tổng số lượng: ${total} cặp câu hỏi - đáp án.
+
+Phân bổ cấu trúc bài tập (Rất quan trọng):
+${distributionText}
+Yêu cầu về nội dung & Sư phạm:
+1. Kiến thức phải chính xác tuyệt đối, lồng ghép các "bẫy" phổ biến để học sinh phải suy nghĩ sâu.${additionalText}
+3. Mỗi vế (Câu hỏi/Đáp án) phải ngắn gọn, súc tích (tối đa 15-20 từ) để vừa khung hình trò chơi.
+4. Gợi ý trả lời (Vế 3) phải viết theo phong cách tư duy của G. Polya: cực kỳ ngắn gọn (tối đa 20 ký tự), mang tính chất gợi mở hướng giải quyết chứ không giải sẵn.
+
+Yêu cầu về định dạng & Trình bày:
+1. Nếu là môn Khoa học (Toán, Lý, Hóa), BẮT BUỘC sử dụng mã chuẩn LaTeX và đặt trong dấu $ (Ví dụ: $C_n^k$, $P(A)$). Không dùng LaTeX cho văn bản thường.
+2. Thêm ký hiệu icon vào đầu mỗi câu hỏi để phân loại: Lý thuyết (📚), Cơ bản (⭐), Trung bình khá (⭐⭐), Vận dụng (⭐⭐⭐).
+3. Trình bày kết quả duy nhất dưới dạng BẢNG (Table) gồm 3 cột:
+   - Cột 1: "Vế 1 (Câu hỏi)"
+   - Cột 2: "Vế 2 (Đáp án)"
+   - Cột 3: "Vế 3 (Gợi ý - Polya)"
+   
+Hãy bắt đầu tạo bộ dữ liệu ngay bây giờ!`;
+
+            // Ghi vào khung output
+            document.getElementById('outputPrompt').value = promptTemplate;
+        }
+
+        // Hàm sao chép
+        function copyPrompt() {
+            const outputText = document.getElementById('outputPrompt');
+            if (!outputText.value) {
+                alert("Vui lòng ấn nút 'Tạo Lệnh Prompt' trước khi copy!");
+                return;
+            }
+            outputText.select();
+            outputText.setSelectionRange(0, 99999);
+            
+            // Xử lý copy bằng API mới
+            navigator.clipboard.writeText(outputText.value).then(() => {
+                alert("✅ Đã sao chép Prompt thành công!");
+            }).catch(err => {
+                // Fallback cho trình duyệt cũ
+                document.execCommand('copy');
+                alert("✅ Đã sao chép Prompt thành công (Fallback)!");
+            });
+        }
+    </script>
+</body>
+</html>
